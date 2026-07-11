@@ -62,4 +62,14 @@ dependencies {
     // Pure-JVM math cores (gesture / scale / zoom) — the reuse anchor. 29 tests, no Android deps.
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.google.truth:truth:1.4.2")
+
+    // Instrumented surface test (pinch-zoom + double-tap-seek on the shared gesture modifier).
+    // Shared coverage owned by THIS repo (APP-408 authored it in JGallery; APP-411 hoists it to the
+    // canonical source so both consumers get it via subtree). Coords pinned literal for portability.
+    androidTestImplementation(composeBom)
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
 }
