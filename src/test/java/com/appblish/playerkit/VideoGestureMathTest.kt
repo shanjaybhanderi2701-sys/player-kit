@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * APP-402 — the gesture-zone map and per-gesture math for the shared video player (extracted from
- * CalcVault Wave-2, spec §3), unit-tested on the JVM so the "gestures must not misfire" gate is
+ * the origin app Wave-2, spec §3), unit-tested on the JVM so the "gestures must not misfire" gate is
  * proven by the rules, not only by on-device feel. Every branch of [VideoGestureMath] is pinned.
  */
 class VideoGestureMathTest {

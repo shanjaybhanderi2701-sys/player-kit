@@ -4,7 +4,7 @@ import kotlin.math.abs
 
 /**
  * Pure gesture-resolution core for the shared in-app video player (APP-402, extracted verbatim from
- * CalcVault's Wave-2 player, spec §3). Every rule that decides *which* gesture a touch is and *how
+ * the origin app's Wave-2 player, spec §3). Every rule that decides *which* gesture a touch is and *how
  * far* it moves the player lives here as side-effect-free functions so it is unit-testable on the
  * JVM and the Compose overlay stays a thin dispatcher.
  *

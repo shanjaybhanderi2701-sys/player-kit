@@ -16,10 +16,10 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
  * only an identity (never a real file path or key). The two shipping implementations prove the
  * abstraction:
  *
- *  - **JGallery** — a plain-file source: `StorageAccessDataSource.Factory` streams unencrypted local
+ *  - **The gallery app** — a plain-file source: `StorageAccessDataSource.Factory` streams local
  *    bytes through the §1.6 storage boundary (`core:playback`).
- *  - **CalcVault** — an encrypted source: `EncryptedVaultDataSource.Factory` decrypts vault blobs on
- *    demand, so no plaintext ever touches disk (stays CalcVault-side).
+ *  - **The secure-media app** — a decode-on-read source whose factory unseals blobs on demand, so no
+ *    plaintext ever touches disk (that logic stays in the secure app).
  *
  * Because the served byte stream is byte-for-byte the original file in both cases, every ExoPlayer
  * extractor/codec works unchanged and the surface is identical for both apps. Build once, plug in
@@ -44,7 +44,7 @@ interface PlaybackSource {
 
 /**
  * Wraps a [PlaybackSource] into the progressive [MediaSource] the surface hands to `ExoPlayer`.
- * Progressive covers the single-file local/vault case both apps use; a source that needs adaptive
+ * Progressive covers the single-file local/sealed case both apps use; a source that needs adaptive
  * streaming can supply its own builder without touching the seam.
  */
 @OptIn(UnstableApi::class)

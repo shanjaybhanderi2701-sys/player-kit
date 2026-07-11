@@ -4,7 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 /**
- * APP-402 — pinch-zoom / pan clamp math (extracted from CalcVault, spec §5: "pinch-to-zoom ...
+ * APP-402 — pinch-zoom / pan clamp math (extracted from the origin app, spec §5: "pinch-to-zoom ...
  * pannable when zoomed"), pinned on the JVM so "pinch-to-zoom zooms and pans when zoomed" is proven
  * by the clamp rules rather than only by device feel.
  */

@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * APP-402 — aspect / display-mode / rotation transitions for the shared player controls (extracted
- * from CalcVault, spec §5, §5c), pinned on the JVM so "Rotation cycles 0/90/180/270; Display mode
+ * from the origin app, spec §5, §5c), pinned on the JVM so "Rotation cycles 0/90/180/270; Display mode
  * cycles Fit/Fill" is proven by the rules.
  */
 class VideoScaleMathTest {

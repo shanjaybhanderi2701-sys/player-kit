@@ -48,12 +48,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
 /**
- * The **shared, app-agnostic video-player surface** (APP-408) extracted from CalcVault's in-vault
+ * The **shared, app-agnostic video-player surface** (APP-408) extracted from the origin app's video
  * player: an ExoPlayer/`SurfaceView` host wired onto the tested [VideoGestureMath] / [VideoScaleMath]
  * / [VideoZoomMath] cores (APP-402). It knows nothing about where bytes live — the caller hands it a
- * [createMediaSource] built from a [PlaybackSource] (plain-file for JGallery, encrypted for
- * CalcVault) — and nothing about either app's model: poster and error chrome are [poster] /
- * [errorOverlay] slots and the brand [accentColor] is a parameter.
+ * [createMediaSource] built from a [PlaybackSource] (a plain-file source for the gallery app, a
+ * decode-on-read source for the secure-media app) — and nothing about either app's model: poster and
+ * error chrome are [poster] / [errorOverlay] slots and the brand [accentColor] is a parameter.
+ *
+ * Scrub preview is optional and equally decoupled: pass a [storyboardSource] and the seekbar shows a
+ * live thumbnail while dragging (APP-438); pass `null` and it simply shows the time-code bubble. The
+ * kit acquires + decodes + caches the strip ([VideoStoryboardCache]); it never learns the byte origin.
  *
  * Controls are Compose, not `PlayerView`, so gesture ownership is deterministic (design §3): the
  * scrub [Slider] consumes its own drags, taps toggle chrome, double-taps seek ±10s by half
@@ -73,6 +77,7 @@ fun VideoPlayerSurface(
     initialDurationMs: Long,
     accentColor: Color,
     modifier: Modifier = Modifier,
+    storyboardSource: StoryboardSource? = null,
     onError: (PlaybackException) -> Unit = {},
     poster: @Composable () -> Unit,
     errorOverlay: @Composable (PlaybackException) -> Unit,
@@ -88,6 +93,7 @@ fun VideoPlayerSurface(
     var scrubFraction by remember(pageKey) { mutableStateOf<Float?>(null) }
     var videoError by remember(pageKey) { mutableStateOf<PlaybackException?>(null) }
     var aspectMode by remember(pageKey) { mutableStateOf(VideoScaleMath.AspectMode.FIT) }
+    var storyboard by remember(pageKey) { mutableStateOf<VideoStoryboard.Strip?>(null) }
     val zoomState = remember(pageKey) { VideoZoomState() }
     val currentChromeVisible by rememberUpdatedState(chromeVisible)
 
@@ -189,6 +195,16 @@ fun VideoPlayerSurface(
         if (chromeVisible && isPlaying && scrubFraction == null) {
             delay(CONTROLS_AUTO_HIDE_MS)
             onChromeVisibleChange(false)
+        }
+    }
+    // Lazily fetch the scrub-preview strip the first time the user grabs the seekbar — a source may
+    // do real work (extract frames / read a sealed strip), so we don't pay for it on pages that are
+    // never scrubbed. The kit's cache decodes once and re-serves for the whole drag. Keyed by
+    // pageKey so each item's strip is cached independently.
+    LaunchedEffect(pageKey, storyboardSource, scrubFraction != null) {
+        val source = storyboardSource
+        if (source != null && scrubFraction != null && storyboard == null) {
+            storyboard = VideoStoryboardCache.load(pageKey.toString(), source)
         }
     }
 
@@ -293,6 +309,7 @@ fun VideoPlayerSurface(
                     scrubFraction = null
                 },
                 color = accentColor,
+                storyboard = storyboard,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(start = 16.dp, end = 16.dp, bottom = 92.dp),

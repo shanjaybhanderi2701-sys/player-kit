@@ -2,7 +2,7 @@ package com.appblish.playerkit
 
 /**
  * Pure pinch-to-zoom / pan core for the shared video surface (APP-402, extracted verbatim from
- * CalcVault, spec §5: "pinch-to-zoom to zoom into the video freely, pannable when zoomed"). Kept
+ * the origin app, spec §5: "pinch-to-zoom to zoom into the video freely, pannable when zoomed"). Kept
  * side-effect-free so the clamp math is unit-testable on the JVM; the Compose layer feeds it raw
  * `Transformable`/`detectTransformGestures` deltas and applies the returned scale/offset to
  * `graphicsLayer`.

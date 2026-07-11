@@ -2,7 +2,7 @@ package com.appblish.playerkit
 
 /**
  * Pure decision core for the shared video player's **aspect / display-mode / rotation** controls
- * (APP-402, extracted verbatim from CalcVault, spec §5 & §5c). Like [VideoGestureMath], every rule
+ * (APP-402, extracted verbatim from the origin app, spec §5 & §5c). Like [VideoGestureMath], every rule
  * that decides *which* mode a control lands on lives here as a side-effect-free function so it is
  * unit-testable on the JVM; the Compose layer only maps the resulting [AspectMode] onto the
  * `PlayerView`/surface `resizeMode` and applies the rotation.
